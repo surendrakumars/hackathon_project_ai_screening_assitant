@@ -282,7 +282,7 @@ class ConfigUtils:
             Dictionary of environment variables
         """
         from dotenv import load_dotenv
-        load_dotenv()
+        load_dotenv(override=False)
 
         return {
             'HF_TOKEN': os.getenv('HF_TOKEN', ''),
@@ -296,5 +296,8 @@ class ConfigUtils:
         Returns:
             True if configured, False otherwise
         """
+        from dotenv import load_dotenv
+        load_dotenv(override=False)
+
         api_key = os.getenv('HF_TOKEN')
         return bool(api_key and api_key.strip())

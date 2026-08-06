@@ -12,7 +12,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from .constants import ERROR_API_KEY, HF_MAX_TOKENS, HF_MODEL, HF_PROVIDER, HF_TEMPERATURE, HF_TOP_P
-from .prompts import RECRUITER_PROMPT, SUMMARY_PROMPT
+from .prompts import RECRUITER_PROMPT, SUMMARY_PROMPT, HIRING_BRIEF_PROMPT
 
 
 class HFClient:
@@ -79,6 +79,12 @@ class HFClient:
             skills=candidate_data.get("skills", "Not specified"),
             experience=candidate_data.get("experience", "Not specified"),
             overall_score=candidate_data.get("overall_score", 0),
+            job_description=job_description,
+        ))
+
+    def generate_hiring_brief(self, candidate_data: Dict, job_description: str) -> str:
+        return self.generate_response(HIRING_BRIEF_PROMPT.format(
+            candidate_data=json.dumps(candidate_data, indent=2, default=str),
             job_description=job_description,
         ))
 

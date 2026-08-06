@@ -59,7 +59,7 @@ AI-Resume-Screener/
     ├── extractor.py            # Skill extraction and comparison
     ├── scorer.py              # Candidate scoring logic
     ├── ranking.py             # Candidate ranking and filtering
-    ├── llm.py                 # Gemini API integration
+    ├── llm.py                 # Hugging Face hosted LLM integration
     ├── prompts.py             # LLM prompt templates
     ├── visualization.py       # Charts and analytics
     ├── utils.py               # Utility functions
@@ -72,7 +72,7 @@ AI-Resume-Screener/
 
 - Python 3.11 or higher
 - pip package manager
-- Google Gemini API Key
+- Hugging Face token
 
 ### Step 1: Clone/Download the Project
 
@@ -103,27 +103,33 @@ copy .env.example .env  # On Windows
 # cp .env.example .env  # On Linux/Mac
 ```
 
-2. Edit `.env` and add your Gemini API Key:
+2. Edit `.env` and add your Hugging Face settings:
 ```
-GEMINI_API_KEY=your_gemini_api_key_here
+HF_TOKEN=your_hugging_face_token_here
+HF_MODEL=meta-llama/Llama-3.1-8B-Instruct
+HF_PROVIDER=auto
+HF_MAX_TOKENS=4000
+DISABLE_SSL_VERIFICATION=1
 ```
 
 ## 🔑 API Setup
 
-### Getting Google Gemini API Key
+### Getting a Hugging Face Token
 
-1. Go to [Google AI Studio](https://makersuite.google.com/app/apikey)
-2. Sign in with your Google account
-3. Click "Create API Key"
-4. Copy the generated API key
-5. Add it to your `.env` file
+1. Go to your Hugging Face account settings
+2. Create an access token with inference permissions
+3. Add it to your `.env` file as `HF_TOKEN`
 
 ### Environment Variables
 
 Create a `.env` file in the project root:
 
 ```env
-GEMINI_API_KEY=your_actual_api_key_here
+HF_TOKEN=your_actual_hugging_face_token_here
+HF_MODEL=meta-llama/Llama-3.1-8B-Instruct
+HF_PROVIDER=auto
+HF_MAX_TOKENS=4000
+DISABLE_SSL_VERIFICATION=1
 ```
 
 ## ▶️ Running the Application
@@ -196,9 +202,10 @@ The application will open in your default web browser at `http://localhost:8501`
 
 ### Advanced Features
 
-- **AI Recruiter**: Gemini-powered candidate analysis
+- **AI Recruiter**: Hugging Face-powered candidate analysis
 - **Interview Questions**: Auto-generated interview questions
 - **Skill Gap Analysis**: Matched vs missing skills
+- **Slide-Ready Hiring Brief**: PPT-friendly verdict, risks, and 30/60/90 plan
 - **Resume Viewer**: Full text resume display
 - **Export Functionality**: CSV export for reporting
 - **Search & Filter**: Advanced candidate filtering
@@ -222,8 +229,8 @@ The application will open in your default web browser at `http://localhost:8501`
 - Python 3.11+
 
 **AI/ML**
-- Google Generative AI (Gemini Pro)
-- sentence-transformers (all-MiniLM-L6-v2)
+- Hugging Face hosted LLM inference
+- lightweight semantic similarity engine
 
 **Data Processing**
 - PyMuPDF (PDF parsing)
@@ -261,7 +268,7 @@ The application handles:
 - Missing API keys
 - Network connectivity issues
 - Empty resumes or job descriptions
-- Gemini API failures
+- Hugging Face API failures
 - File system errors
 
 ## 📸 Screenshots
@@ -271,7 +278,7 @@ The application handles:
 ## 🔮 Future Improvements
 
 - [ ] Support for additional file formats (DOCX, TXT)
-- [ ] OpenAI API integration as alternative to Gemini
+- [ ] OpenAI API integration as an alternative LLM provider
 - [ ] Multi-language support
 - [ ] Database integration for persistent storage
 - [ ] User authentication and multi-tenant support
@@ -316,6 +323,7 @@ For issues or questions:
 - **Professional UI**: Modern dark theme with responsive design
 - **Modular Architecture**: Clean separation of concerns
 - **Production Ready**: Error handling, validation, and logging
+- **Hackathon Differentiator**: Slide-ready hiring brief + ramp-up roadmap
 - **Extensible**: Easy to swap LLM providers or add features
 
 ---

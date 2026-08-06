@@ -116,3 +116,24 @@ Include:
 
 Keep it professional and suitable for internal team communication.
 """
+
+HIRING_BRIEF_PROMPT = """
+You are preparing a slide-ready hiring brief for a hackathon demo.
+Your job is to turn the candidate profile into a memorable, evidence-backed decision aid.
+
+CANDIDATE INFORMATION:
+{candidate_data}
+
+JOB DESCRIPTION:
+{job_description}
+
+Write the brief with these sections exactly:
+1. Verdict: one short line choosing one of these labels only: Hire Now, Train Fast, or Pass.
+2. Why It Stands Out: 2-3 bullet points focused on the strongest evidence.
+3. Main Risk: 1-2 bullet points describing the biggest gap or uncertainty.
+4. 30/60/90-Day Plan: practical ramp-up steps for the first three months.
+5. Interview Focus: 3 specific questions to validate the most important risk or skill gap.
+6. PPT Takeaway: one punchy sentence that a presenter can read aloud in under 12 seconds.
+
+Keep it concise, concrete, and grounded in the resume data. Do not invent facts.
+"""

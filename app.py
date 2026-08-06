@@ -86,6 +86,104 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+st.markdown("""
+<style>
+    .main-title {
+        font-size: 2.4rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: #f8fafc;
+        text-align: center;
+        margin-bottom: 0.35rem;
+    }
+    .main-subtitle {
+        max-width: 980px;
+        margin: 0 auto;
+        text-align: center;
+        color: #cbd5e1;
+        line-height: 1.65;
+        font-size: 1.02rem;
+    }
+    .section-title {
+        color: #f8fafc;
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin: 0.25rem 0 0.8rem 0;
+    }
+    .section-caption {
+        color: #94a3b8;
+        margin-bottom: 1rem;
+    }
+    .workspace-card {
+        background: rgba(15, 23, 42, 0.82);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 18px;
+        padding: 1rem 1.1rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
+    }
+    .role-chip {
+        display: inline-block;
+        padding: 0.35rem 0.7rem;
+        margin: 0.2rem 0.35rem 0.2rem 0;
+        border-radius: 999px;
+        background: rgba(37, 99, 235, 0.16);
+        color: #bfdbfe;
+        border: 1px solid rgba(96, 165, 250, 0.25);
+        font-size: 0.84rem;
+        font-weight: 600;
+    }
+    .hero-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.9rem;
+        margin-top: 1rem;
+    }
+    .hero-tile {
+        background: rgba(15, 23, 42, 0.82);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 18px;
+        padding: 1rem 1.1rem;
+        color: #e2e8f0;
+    }
+    .hero-tile strong {
+        color: #f8fafc;
+        display: block;
+        margin-bottom: 0.25rem;
+    }
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 0.35rem;
+        background: rgba(15, 23, 42, 0.78);
+        padding: 0.35rem;
+        border-radius: 14px;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .stTabs [data-baseweb="tab"] {
+        border-radius: 12px;
+        padding: 0.55rem 0.9rem;
+        color: #cbd5e1;
+    }
+    .stTabs [aria-selected="true"] {
+        background: rgba(37, 99, 235, 0.20);
+        color: #eff6ff;
+    }
+    .stButton>button {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: white;
+        border-radius: 12px;
+        padding: 0.6rem 1rem;
+        border: 0;
+        font-weight: 600;
+    }
+    .stButton>button:hover {
+        background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    }
+    .stDataFrame, .stTextArea, .stSelectbox, .stSlider {
+        border-radius: 16px;
+    }
+</style>
+""", unsafe_allow_html=True)
+
 
 def initialize_session_state():
     """Initialize Streamlit session state variables."""
@@ -103,50 +201,100 @@ def initialize_session_state():
 
 def render_header():
     """Render application header."""
-    st.markdown('<div class="main-header">🤖 AI Resume Screening Assistant</div>', 
-                unsafe_allow_html=True)
-    st.markdown('<p style="color: #9ca3af; text-align: center;">'
-                'Semantic AI-Powered Applicant Tracking System</p>', 
-                unsafe_allow_html=True)
-    st.markdown("---")
+    st.markdown('<div class="main-header">AI Resume Screening Assistant</div>', unsafe_allow_html=True)
+    st.markdown(
+        """
+        <p style="color: #cbd5e1; text-align: center; max-width: 900px; margin: 0 auto;">
+            A polished decision workspace for students, recruiters, and hiring managers.
+            Upload resumes, compare them against a role, and generate a shareable hiring brief.
+        </p>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.markdown('---')
+
+
+def render_product_header():
+    """Render a more polished product-focused header section."""
+    st.markdown(
+        """
+        <div class="workspace-card">
+            <div class="main-title">Built for students and industry teams</div>
+            <div class="main-subtitle">
+                Spot skill gaps, shortlist candidates, and produce a hiring brief that can be
+                used in a standup, interview review, or PPT deck.
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        st.markdown(
+            '<div class="hero-tile"><strong>Students</strong>Understand resume gaps and what to improve next.</div>',
+            unsafe_allow_html=True,
+        )
+    with col2:
+        st.markdown(
+            '<div class="hero-tile"><strong>Recruiters</strong>Shortlist faster with structured scores and fit labels.</div>',
+            unsafe_allow_html=True,
+        )
+    with col3:
+        st.markdown(
+            '<div class="hero-tile"><strong>Managers</strong>Review a concise hiring brief with verdict, risk, and ramp plan.</div>',
+            unsafe_allow_html=True,
+        )
+
+    st.markdown('---')
 
 
 def render_sidebar():
     """Render sidebar with upload and JD input."""
     with st.sidebar:
-        st.header("📁 Upload Resumes")
-        
+        st.markdown(
+            """
+            <div class="workspace-card">
+                <strong>Quick guide</strong><br>
+                Upload resumes, paste a job description, and use the tabs to review the shortlist,
+                interview questions, and hiring brief.
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.header("Upload Resumes")
+
         uploaded_files = st.file_uploader(
             "Upload PDF Resumes",
             type=['pdf'],
             accept_multiple_files=True,
             help="Upload multiple PDF resumes for analysis"
         )
-        
+
         if uploaded_files:
             st.session_state.uploaded_files = uploaded_files
             st.success(f"{len(uploaded_files)} file(s) uploaded")
-            
+
             with st.expander("View Uploaded Files"):
                 for file in uploaded_files:
-                    st.text(f"📄 {file.name}")
-        
+                    st.text(f"File: {file.name}")
+
         st.markdown("---")
-        
-        st.header("📝 Job Description")
+
+        st.header("Job Description")
         job_description = st.text_area(
             "Paste Job Description",
             height=300,
             placeholder="Paste the complete job description here...",
             help="Enter the job description for comparison"
         )
-        
+
         st.session_state.job_description = job_description
-        
+
         st.markdown("---")
-        
-        st.header("⚙️ Settings")
-        
+
+        st.header("Settings")
+
         min_score_filter = st.slider(
             "Minimum Score Filter",
             min_value=0,
@@ -154,7 +302,7 @@ def render_sidebar():
             value=0,
             help="Filter candidates by minimum overall score"
         )
-        
+
         min_experience = st.slider(
             "Minimum Experience (Years)",
             min_value=0,
@@ -162,19 +310,19 @@ def render_sidebar():
             value=0,
             help="Filter candidates by minimum years of experience"
         )
-        
+
         st.markdown("---")
-        
-        st.header("🔍 Search")
+
+        st.header("Search")
         search_term = st.text_input(
             "Search Candidates",
             placeholder="Search by name, skill, or email...",
             help="Search across all candidates"
         )
-        
+
         st.markdown("---")
-        
-        if st.button("🧹 Clear All", use_container_width=True):
+
+        if st.button("Clear All", use_container_width=True):
             st.session_state.uploaded_files = []
             st.session_state.job_description = ""
             st.session_state.candidates = []
@@ -187,15 +335,15 @@ def render_analyze_button():
     """Render analyze button in sidebar."""
     with st.sidebar:
         st.markdown("---")
-        if st.button("🚀 Analyze Resumes", use_container_width=True, type="primary"):
+        if st.button("Analyze Resumes", use_container_width=True, type="primary"):
             if not st.session_state.uploaded_files:
                 st.error("Please upload at least one resume")
                 return
-            
+
             if not TextUtils.validate_job_description(st.session_state.job_description):
                 st.error(ERROR_EMPTY_JD)
                 return
-            
+
             with st.spinner("Analyzing resumes... This may take a few minutes."):
                 try:
                     analyze_resumes()
@@ -485,68 +633,120 @@ def render_llm_analysis():
     """Render LLM-powered analysis section."""
     if not st.session_state.analysis_complete or not st.session_state.candidates:
         return
-    
-    st.subheader("🤖 AI-Powered Analysis")
-    
+
+    st.subheader("AI-Powered Analysis")
+
     if not ConfigUtils.check_api_key():
         st.warning("HF_TOKEN not configured. Add it to .env file for AI analysis.")
         return
-    
-    candidate_names = [c.get('name', 'Unknown') for c in st.session_state.candidates]
+
+    candidate_names = [c.get("name", "Unknown") for c in st.session_state.candidates]
     selected_name = st.selectbox("Select candidate for AI analysis", candidate_names)
-    
+
     selected_candidate = next(
-        (c for c in st.session_state.candidates if c.get('name') == selected_name),
-        None
+        (c for c in st.session_state.candidates if c.get("name") == selected_name),
+        None,
     )
-    
+
     if selected_candidate and st.button("Generate AI Analysis", use_container_width=True):
         with st.spinner("Generating AI analysis..."):
             try:
                 llm_client = HFClient()
                 analysis = llm_client.analyze_candidate(
-                    selected_candidate.get('raw_text', ''),
-                    st.session_state.job_description
+                    selected_candidate.get("raw_text", ""),
+                    st.session_state.job_description,
                 )
-                
+
                 col1, col2 = st.columns(2)
-                
+
                 with col1:
-                    st.markdown("### 💪 Strengths")
-                    st.write(analysis.get('strengths', 'Not available'))
-                    
-                    st.markdown("### ⚠️ Weaknesses")
-                    st.write(analysis.get('weaknesses', 'Not available'))
-                
+                    st.markdown("### Strengths")
+                    st.write(analysis.get("strengths", "Not available"))
+
+                    st.markdown("### Weaknesses")
+                    st.write(analysis.get("weaknesses", "Not available"))
+
                 with col2:
-                    st.markdown("### ❌ Missing Skills")
-                    st.write(analysis.get('missing_skills', 'Not available'))
-                    
-                    st.markdown("### 🎯 Recommendation")
-                    st.write(analysis.get('recommendation', 'Not available'))
-                
-                st.markdown("### ❓ Interview Questions")
-                st.write(analysis.get('interview_questions', 'Not available'))
-                
+                    st.markdown("### Missing Skills")
+                    st.write(analysis.get("missing_skills", "Not available"))
+
+                    st.markdown("### Recommendation")
+                    st.write(analysis.get("recommendation", "Not available"))
+
+                st.markdown("### Interview Questions")
+                st.write(analysis.get("interview_questions", "Not available"))
+
                 summary = llm_client.generate_summary(
                     selected_candidate,
-                    st.session_state.job_description
+                    st.session_state.job_description,
                 )
-                
-                st.markdown("### 📝 Professional Summary")
+
+                st.markdown("### Professional Summary")
                 st.write(summary)
-                
+
+                hiring_brief = llm_client.generate_hiring_brief(
+                    selected_candidate,
+                    st.session_state.job_description,
+                )
+
+                st.markdown("### Slide-Ready Hiring Brief")
+                st.markdown(
+                    "This is the hackathon differentiator: a one-screen brief you can paste into a PPT."
+                )
+                st.markdown(hiring_brief)
+
+                st.download_button(
+                    label="Download Hiring Brief",
+                    data=hiring_brief,
+                    file_name=f"{selected_candidate.get('name', 'candidate').replace(' ', '_')}_hiring_brief.md",
+                    mime="text/markdown",
+                    use_container_width=True,
+                )
+
             except Exception as e:
                 st.error(f"AI analysis failed: {str(e)}")
+
+
+def render_results_tabs(candidates: List[Dict[str, Any]], stats: Dict[str, Any]):
+    """Render the main results dashboard using tabs."""
+    overview_tab, shortlist_tab, intelligence_tab, export_tab = st.tabs([
+        "Overview",
+        "Shortlist",
+        "AI Brief",
+        "Export",
+    ])
+
+    with overview_tab:
+        st.markdown('<div class="section-title">Overview</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-caption">A clean snapshot for students and hiring teams.</div>', unsafe_allow_html=True)
+        render_dashboard_metrics(stats)
+        render_charts(candidates)
+
+    with shortlist_tab:
+        st.markdown('<div class="section-title">Shortlist</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-caption">Ranked candidates and the evidence behind each score.</div>', unsafe_allow_html=True)
+        render_ranking_table(candidates)
+        render_candidate_cards(candidates)
+
+    with intelligence_tab:
+        st.markdown('<div class="section-title">AI Brief</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-caption">Decision support for recruiters, mentors, and students preparing for interviews.</div>', unsafe_allow_html=True)
+        render_llm_analysis()
+
+    with export_tab:
+        st.markdown('<div class="section-title">Export</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-caption">Share a clean CSV or hiring brief with the team.</div>', unsafe_allow_html=True)
+        render_export_section(candidates)
 
 
 def main():
     """Main application entry point."""
     initialize_session_state()
     render_header()
+    render_product_header()
     render_sidebar()
     render_analyze_button()
-    
+
     if st.session_state.selected_candidate:
         render_resume_viewer()
         return
@@ -570,12 +770,7 @@ def main():
         
         stats = ranker.generate_summary_stats(filtered_candidates)
         
-        render_dashboard_metrics(stats)
-        render_charts(filtered_candidates)
-        render_ranking_table(filtered_candidates)
-        render_candidate_cards(filtered_candidates)
-        render_export_section(filtered_candidates)
-        render_llm_analysis()
+        render_results_tabs(filtered_candidates, stats)
     
     else:
         st.info("👈 Upload resumes and enter a job description to begin analysis")
