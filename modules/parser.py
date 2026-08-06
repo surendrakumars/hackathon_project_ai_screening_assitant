@@ -1,11 +1,11 @@
 """
 Parser module for extracting structured data from PDF resumes.
-Uses PyMuPDF for PDF text extraction and regex patterns for data parsing.
+Uses pypdf for PDF text extraction and regex patterns for data parsing.
 """
 
 import re
 from typing import Dict, List, Optional
-import fitz  # PyMuPDF
+from pypdf import PdfReader
 from .constants import DEFAULT_NOT_FOUND, ERROR_INVALID_PDF, ERROR_EMPTY_RESUME
 
 
