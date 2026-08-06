@@ -489,7 +489,7 @@ def render_llm_analysis():
     st.subheader("🤖 AI-Powered Analysis")
     
     if not ConfigUtils.check_api_key():
-        st.warning("GEMINI_API_KEY not configured. Add it to .env file for AI analysis.")
+        st.warning("HF_TOKEN not configured. Add it to .env file for AI analysis.")
         return
     
     candidate_names = [c.get('name', 'Unknown') for c in st.session_state.candidates]

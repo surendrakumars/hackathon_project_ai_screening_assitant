@@ -285,7 +285,7 @@ class ConfigUtils:
         load_dotenv()
 
         return {
-            'GEMINI_API_KEY': os.getenv('GEMINI_API_KEY', ''),
+            'HF_TOKEN': os.getenv('HF_TOKEN', ''),
         }
 
     @staticmethod
@@ -296,5 +296,5 @@ class ConfigUtils:
         Returns:
             True if configured, False otherwise
         """
-        api_key = os.getenv('GEMINI_API_KEY')
+        api_key = os.getenv('HF_TOKEN')
         return bool(api_key and api_key.strip())

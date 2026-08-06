@@ -41,11 +41,8 @@ class ResumeParser:
             ValueError: If PDF is invalid or empty
         """
         try:
-            doc = fitz.open(pdf_path)
-            text = ""
-            for page in doc:
-                text += page.get_text()
-            doc.close()
+            reader = PdfReader(pdf_path)
+            text = "\n".join(page.extract_text() or "" for page in reader.pages)
 
             if not text.strip():
                 raise ValueError(ERROR_EMPTY_RESUME)
