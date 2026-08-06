@@ -1,13 +1,18 @@
 """
-LLM module for integrating with Google Gemini API.
+LLM module for integrating with Google Gemini API and Hugging Face.
 Handles API calls, response parsing, and error handling.
 """
 
 import os
 from typing import Dict, Optional
 import google.generativeai as genai
+from transformers import AutoModelForCausalLM, AutoTokenizer
+import torch
 from tenacity import retry, stop_after_attempt, wait_exponential
-from .constants import LLM_MODEL, LLM_TEMPERATURE, LLM_MAX_TOKENS, ERROR_API_KEY, ERROR_GEMINI_FAILURE
+from .constants import (
+    LLM_MODEL, LLM_TEMPERATURE, LLM_MAX_TOKENS, ERROR_API_KEY, ERROR_GEMINI_FAILURE,
+    HF_MODEL, HF_PROVIDER, HF_MAX_TOKENS, HF_TEMPERATURE, HF_TOP_P
+)
 from .prompts import RECRUITER_PROMPT, SUMMARY_PROMPT
 
 
@@ -31,38 +36,87 @@ class LLMClient:
         self.temperature = LLM_TEMPERATURE
         self.max_tokens = LLM_MAX_TOKENS
 
+
+class HFClient:
+    """Client for interacting with Hugging Face models."""
+
+    def __init__(self, api_key: Optional[str] = None):
+        """
+        Initialize the Hugging Face client.
+
+        Args:
+            api_key: Hugging Face API key (if None, reads from environment)
+        """
+        self.api_key = api_key or os.getenv('HF_TOKEN')
+        
+        if not self.api_key:
+            raise ValueError(ERROR_API_KEY)
+
+        self.model_name = os.getenv('HF_MODEL', HF_MODEL)
+        self.provider = os.getenv('HF_PROVIDER', HF_PROVIDER)
+        self.max_tokens = int(os.getenv('HF_MAX_TOKENS', str(HF_MAX_TOKENS)))
+        self.temperature = float(os.getenv('HF_TEMPERATURE', str(HF_TEMPERATURE)))
+        self.top_p = float(os.getenv('HF_TOP_P', str(HF_TOP_P)))
+
+        os.environ['HF_TOKEN'] = self.api_key
+        
+        try:
+            self.tokenizer = AutoTokenizer.from_pretrained(
+                self.model_name,
+                token=self.api_key,
+                trust_remote_code=True
+            )
+            self.model = AutoModelForCausalLM.from_pretrained(
+                self.model_name,
+                token=self.api_key,
+                trust_remote_code=True,
+                torch_dtype=torch.float16 if torch.cuda.is_available() else torch.float32,
+                device_map="auto" if torch.cuda.is_available() else None
+            )
+            if not torch.cuda.is_available():
+                self.model = self.model.to('cpu')
+        except Exception as e:
+            raise Exception(f"Failed to load Hugging Face model: {str(e)}")
+
     @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=2, max=10))
     def generate_response(self, prompt: str) -> str:
         """
-        Generate response from LLM with retry logic.
+        Generate response from Hugging Face model with retry logic.
 
         Args:
-            prompt: Input prompt for the LLM
+            prompt: Input prompt for the model
 
         Returns:
             Generated response text
 
         Raises:
-            Exception: If API call fails after retries
+            Exception: If generation fails after retries
         """
         try:
-            generation_config = genai.types.GenerationConfig(
-                temperature=self.temperature,
-                max_output_tokens=self.max_tokens,
-            )
-
-            response = self.model.generate_content(
-                prompt,
-                generation_config=generation_config
-            )
-
-            if response.text:
-                return response.text.strip()
+            inputs = self.tokenizer(prompt, return_tensors="pt", truncation=True, max_length=4096)
+            
+            if torch.cuda.is_available():
+                inputs = {k: v.to('cuda') for k, v in inputs.items()}
+            
+            with torch.no_grad():
+                outputs = self.model.generate(
+                    **inputs,
+                    max_new_tokens=self.max_tokens,
+                    temperature=self.temperature,
+                    top_p=self.top_p,
+                    do_sample=True,
+                    pad_token_id=self.tokenizer.eos_token_id
+                )
+            
+            response = self.tokenizer.decode(outputs[0], skip_special_tokens=True)
+            
+            if response:
+                return response.strip()
             else:
                 return "No response generated"
 
         except Exception as e:
-            raise Exception(f"{ERROR_GEMINI_FAILURE}: {str(e)}")
+            raise Exception(f"Hugging Face generation failed: {str(e)}")
 
     def analyze_candidate(self, resume_text: str, job_description: str) -> Dict[str, str]:
         """
@@ -182,41 +236,3 @@ class LLMClient:
             sections[current_section] = '\n'.join(current_content).strip()
 
         return sections
-
-    def generate_interview_questions(self, resume_text: str, 
-                                      job_description: str,
-                                      num_questions: int = 5) -> str:
-        """
-        Generate interview questions for candidate.
-
-        Args:
-            resume_text: Extracted resume text
-            job_description: Job description text
-            num_questions: Number of questions to generate
-
-        Returns:
-            Generated interview questions
-        """
-        prompt = f"""
-        Based on the following resume and job description, generate {num_questions} specific interview questions.
-
-        Resume:
-        {resume_text}
-
-        Job Description:
-        {job_description}
-
-        Generate questions that test:
-        1. Technical skills
-        2. Problem-solving abilities
-        3. Cultural fit
-        4. Experience relevance
-        5. Future potential
-
-        Format each question on a new line.
-        """
-
-        try:
-            return self.generate_response(prompt)
-        except Exception as e:
-            return f"Question generation failed: {str(e)}"

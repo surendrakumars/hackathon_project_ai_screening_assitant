@@ -32,6 +32,13 @@ LLM_MODEL: Final[str] = "gemini-pro"
 LLM_TEMPERATURE: Final[float] = 0.7
 LLM_MAX_TOKENS: Final[int] = 1024
 
+# Hugging Face Configuration
+HF_MODEL: Final[str] = "meta-llama/Llama-3.1-8B-Instruct"
+HF_PROVIDER: Final[str] = "auto"
+HF_MAX_TOKENS: Final[int] = 4000
+HF_TEMPERATURE: Final[float] = 0.7
+HF_TOP_P: Final[float] = 0.9
+
 # File Extensions
 PDF_EXTENSION: Final[str] = ".pdf"
 CSV_EXTENSION: Final[str] = ".csv"

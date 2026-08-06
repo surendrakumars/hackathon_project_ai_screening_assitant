@@ -17,7 +17,7 @@ from modules.embeddings import EmbeddingGenerator
 from modules.extractor import SkillExtractor
 from modules.scorer import CandidateScorer
 from modules.ranking import CandidateRanker
-from modules.llm import LLMClient
+from modules.llm import HFClient
 from modules.visualization import Visualizer
 from modules.utils import (
     FileUtils, TextUtils, ValidationUtils, DataUtils, ConfigUtils
@@ -503,7 +503,7 @@ def render_llm_analysis():
     if selected_candidate and st.button("Generate AI Analysis", use_container_width=True):
         with st.spinner("Generating AI analysis..."):
             try:
-                llm_client = LLMClient()
+                llm_client = HFClient()
                 analysis = llm_client.analyze_candidate(
                     selected_candidate.get('raw_text', ''),
                     st.session_state.job_description
